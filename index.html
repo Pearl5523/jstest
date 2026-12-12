@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>JS Academy</title>
+<style>
+:root{--g:#159b62;--p:#eaf7ef;--ink:#17211b;--muted:#68756d;--line:#e3ebe5}*{box-sizing:border-box}body{margin:0;background:#f7faf8;color:var(--ink);font:15px/1.55 system-ui,Arial}.shell{max-width:1180px;margin:auto;padding:24px}.brand{display:flex;align-items:center;gap:12px;margin-bottom:24px}.logo{background:var(--g);color:white;padding:10px 13px;border-radius:12px;font-weight:900}.brand small{display:block;color:var(--muted)}nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px}button{border:0;border-radius:9px;padding:10px 15px;cursor:pointer;font-weight:700}.navbtn,.secondary{background:white;border:1px solid var(--line);color:var(--ink)}.active,.primary{background:var(--g);color:white}.hero{background:linear-gradient(120deg,#0e7548,#1aab6b);color:white;padding:30px;border-radius:18px;margin-bottom:18px}.hero h1{font-size:30px;margin:5px 0}.hero p{max-width:620px;color:#e1f7ea}.stats,.grid,.refs{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:16px 0}.card{background:white;border:1px solid var(--line);border-radius:14px;padding:17px}.stat{font-size:25px;font-weight:850}.muted{color:var(--muted);font-size:12px}.grid{grid-template-columns:repeat(2,1fr)}.module{display:flex;gap:12px;cursor:pointer}.num{background:var(--p);color:#087747;border-radius:10px;padding:10px;height:max-content;font-weight:900}.module h3{margin:0 0 4px}.bar{height:8px;background:#edf2ee;border-radius:20px;overflow:hidden;margin-top:8px}.fill{height:100%;background:var(--g)}.view{display:none}.view.on{display:block}.lesson{background:white;border:1px solid var(--line);border-radius:14px;padding:24px}.lesson h2{margin-top:4px}.code{background:#111a15;color:#e1f5e8;padding:14px;border-radius:10px;white-space:pre-wrap;font:13px/1.6 monospace}.editor{width:100%;min-height:120px;background:#111a15;color:#e1f5e8;padding:13px;border-radius:10px;font:13px monospace}.output{padding:12px;background:#f0f6f1;border-radius:9px;white-space:pre-wrap;margin-top:8px}.answers{display:grid;gap:8px}.answer{background:white;border:1px solid var(--line);text-align:left}.answer.sel{background:var(--p);border-color:var(--g)}.refs{grid-template-columns:repeat(2,1fr)}input{width:100%;padding:12px;border:1px solid var(--line);border-radius:9px;margin:12px 0}.row{display:flex;justify-content:space-between;align-items:center;gap:10px}.pill{background:var(--p);color:#087747;border-radius:20px;padding:4px 9px;font-size:11px;font-weight:800}
+@media(max-width:700px){.shell{padding:14px}.stats{grid-template-columns:repeat(2,1fr)}.grid,.refs{grid-template-columns:1fr}.hero h1{font-size:24px}}
+</style></head><body><div class="shell">
+<header class="brand"><div class="logo">JS</div><div><b>JS Academy</b><small>Интерактивная платформа обучения</small></div></header>
+<nav><button class="navbtn active" data-v="home">Главная</button><button class="navbtn" data-v="modules">Модули</button><button class="navbtn" data-v="progress">Мой прогресс</button><button class="navbtn" data-v="reference">Справочник</button></nav>
+<section id="home" class="view on"><div class="hero"><span class="pill">ТВОЙ ПУТЬ В JAVASCRIPT</span><h1>Учись. Практикуйся. Создавай.</h1><p>10 учебных модулей, редактор кода, тесты и автоматическое сохранение прогресса.</p><button class="secondary" onclick="continueLearning()">Продолжить обучение →</button></div><div class="stats"><div class="card"><div class="muted">Общий прогресс</div><div class="stat" id="pct">0%</div></div><div class="card"><div class="muted">Завершено модулей</div><div class="stat" id="done">0/10</div></div><div class="card"><div class="muted">Правильных ответов</div><div class="stat" id="correct">0</div></div><div class="card"><div class="muted">Тестов пройдено</div><div class="stat" id="tests">0</div></div></div><h2>Учебная программа</h2><div class="grid" id="homeModules"></div></section>
+<section id="modules" class="view"><h2>Все учебные модули</h2><p class="muted">В каждом модуле есть теория, практическое задание и тест из 10 вопросов.</p><div class="grid" id="allModules"></div></section>
+<section id="lesson" class="view"><button class="secondary" onclick="view('modules')">← К модулям</button><article class="lesson" id="lessonBody"></article></section>
+<section id="quiz" class="view"><div class="row"><button class="secondary" onclick="cancelQuiz()">← Выйти</button><b id="timer">10:00</b></div><div class="bar"><div class="fill" id="quizBar"></div></div><div class="lesson" id="quizBody" style="margin-top:14px"></div></section>
+<section id="result" class="view"><article class="lesson" id="resultBody"></article></section>
+<section id="progress" class="view"><div class="row"><h2>Мой прогресс</h2><button class="secondary" onclick="resetProgress()">Сбросить</button></div><div class="stats"><div class="card">Пройдено<div class="stat" id="pDone">0/10</div></div><div class="card">Попыток<div class="stat" id="pTests">0</div></div><div class="card">Средний балл<div class="stat" id="pAvg">—</div></div><div class="card">Лучший балл<div class="stat" id="pBest">—</div></div></div><div class="card" id="rows"></div><p class="muted">Прогресс хранится в localStorage этого браузера. Очистка данных сайта может удалить сохранённые результаты.</p></section>
+<section id="reference" class="view"><h2>Справочник JavaScript</h2><input id="search" placeholder="Поиск по справочнику..." oninput="renderRefs()"><div class="refs" id="refList"></div></section>
+</div>
+<script>
+const M=[
+["Введение в JavaScript","Роль JS, подключение скриптов и вывод данных.","JavaScript добавляет веб-страницам интерактивность. Внешний файл подключают тегом script. Атрибут defer откладывает запуск до разбора HTML. Для отладки используют console.log().",`console.log("Привет, JavaScript!");\nconsole.log(2 + 3);`,"Выведи в консоль своё имя и результат 12 + 8.",[
+["Что добавляет JavaScript странице?",["Структуру","Интерактивность","Только цвета","Изображения"],1,"JavaScript управляет поведением и интерактивностью страницы."],
+["Как вывести значение в консоль?",["print()","console.log()","echo()","write()"],1,"console.log() выводит информацию в консоль разработчика."],
+["Какой тег подключает JS-файл?",["style","script","link","meta"],1,"Внешний скрипт подключают тегом script с атрибутом src."],
+["Для чего нужен defer?",["Удаляет скрипт","Откладывает запуск до разбора HTML","Запускает дважды","Меняет CSS"],1,"defer откладывает выполнение внешнего скрипта до разбора HTML."],
+["Где смотреть console.log()?",["Адресная строка","Консоль разработчика","Заголовок вкладки","CSS"],1,"Сообщения отображаются в консоли разработчика."],
+["Что является строкой?",["42","true",'"Привет"',"null"],2,"Текст в кавычках — строковое значение."],
+["JavaScript — это...",["Язык программирования","База данных","Операционная система","Редактор"],0,"JavaScript — язык программирования."],
+["Расширение JS-файла?",[".css",".html",".js",".png"],2,"Файлы JavaScript обычно имеют расширение .js."],
+["Что выведет 2 + 3?",["23","5","6","Ошибка"],1,"Оператор + складывает числа."],
+["Что помогает находить ошибки в браузере?",["Консоль разработчика","Калькулятор","Проводник","Галерея"],0,"Консоль разработчика показывает ошибки и сообщения."]
+]],
+["Переменные и типы данных","let, const, var и основные типы значений.","Переменные хранят значения. let позволяет переназначение, const — нет. Основные типы: string, number, boolean, undefined, null. typeof помогает узнать тип.",`let score = 10;\nscore = 15;\nconst language = "JavaScript";\nconsole.log(typeof score, language);`,"Создай let age и const language со значением JavaScript. Выведи их.",[
+["Что позволяет переназначать значение?",["const","let","fixed","static"],1,"let позволяет присваивать новое значение."],
+["Как объявить константу?",["varies","let","const","final"],2,"const создаёт переменную с запретом повторного присваивания."],
+["Тип true?",["string","number","boolean","object"],2,"true и false относятся к boolean."],
+["typeof 123 вернёт...",['"string"','"number"','"boolean"','"undefined"'],1,"Числа имеют тип number."],
+["Что является строкой?",["'2026'","2026","false","undefined"],0,"Значение в кавычках — строка."],
+["Повторное присваивание const вызовет...",["Новое значение","Ошибку","null","Ничего"],1,"Повторное присваивание const вызывает ошибку."],
+["Как обозначают намеренное отсутствие значения?",["undefined","NaN","null","false"],2,"null обозначает намеренное отсутствие значения."],
+["Переменная хранит...",["Только текст","Значение по имени","Только числа","HTML"],1,"Переменная связывает имя со значением."],
+["Тип 3.14?",["number","float","decimal","string"],0,"Целые и дробные числа имеют тип number."],
+["typeof 'hello' вернёт...",['"text"','"string"','"char"','"object"'],1,"Строки имеют тип string."]
+]],
+["Операторы и выражения","Арифметика, сравнение и логика.","Арифметика: +, -, *, /, %, **. Строгое равенство — ===, неравенство — !==. Логические операторы: && (И), || (ИЛИ), ! (НЕ).",`const a = 12, b = 5;\nconsole.log(a + b);\nconsole.log(a % b);\nconsole.log(a > b && b > 0);`,"Проверь, что число 18 больше 10 и меньше 25.",[
+["Строгое равенство?",["=","==","===","!="],2,"=== сравнивает значение и тип."],
+["10 % 3 равно...",["3","1","0","10"],1,"% возвращает остаток от деления."],
+["Логическое И?",["||","!","&&","??"],2,"&& означает логическое И."],
+["4 > 9 вернёт...",["true","false","4","undefined"],1,"Четыре не больше девяти."],
+["2 ** 3 равно...",["6","8","9","5"],1,"Оператор ** возводит в степень."],
+["Строгое неравенство?",["!==","===","=","<="],0,"!== проверяет строгое неравенство."],
+["true && false равно...",["true","false","null","1"],1,"Для && оба значения должны быть истинными."],
+["Умножение записывают...",["x","*","××","%"],1,"Оператор умножения — звёздочка."],
+["15 / 3 равно...",["3","5","12","45"],1,"15 разделить на 3 — 5."],
+["Оператор ! выполняет...",["Умножение","Логическое отрицание","Сравнение","Степень"],1,"! инвертирует логическое значение."]
+]],
+["Условия if / else","Ветвление и выбор действий.","if выполняет блок, если условие истинно. else задаёт альтернативу, а else if позволяет проверить дополнительные условия. Тернарный оператор condition ? a : b — короткая форма выбора.",`const score = 82;\nif (score >= 90) console.log("Отлично");\nelse if (score >= 70) console.log("Хорошо");\nelse console.log("Повтори тему");`,"Проверь score: если он >= 50 — выведи Сдал, иначе — Не сдал.",[
+["Как начинается условие?",["when","if","for","case"],1,"if запускает блок при истинном условии."],
+["Альтернативная ветка?",["if","else","return","try"],1,"else выполняется, если условие if ложно."],
+["Проверка x больше 10?",["x => 10","x > 10","x = 10","x <> 10"],1,"> проверяет, что левое значение больше правого."],
+["Сколько else if допустимо?",["Только одна","Ни одной","Несколько","Ровно две"],2,"Можно добавить несколько else if."],
+["Тернарный оператор...",["Создаёт цикл","Выбирает одно из двух выражений","Объявляет функцию","Удаляет переменную"],1,"Тернарный оператор выбирает выражение по условию."],
+["Тело if(false) ...",["Выполнится","Не выполнится","Ошибка синтаксиса","Станет false"],1,"Тело if выполняется только при истинном условии."],
+["Больше или равно?",["=>",">=","=<","=="],1,">= означает больше или равно."],
+["Два независимых if...",["Могут оба выполниться","Только первый","Ни один","Ошибка"],0,"Каждый независимый if проверяется отдельно."],
+["Удобный тип для условий?",["boolean","function","symbol","array"],0,"Условия обычно дают логический результат."],
+["if(3<1)...else... выведет?",["A","B","A и B","Ничего"],1,"3 меньше 1 — ложь, поэтому выполняется else."]
+]],
+["Циклы","Повторение с for, while и do...while.","for удобен, когда число повторений известно. while проверяет условие перед каждой итерацией. do...while сначала выполняет тело, затем проверяет условие. break завершает цикл, continue пропускает итерацию.",`for (let i = 1; i <= 5; i++) {\n  console.log("Шаг " + i);\n}`,"Напиши цикл for, который выводит числа от 1 до 10.",[
+["Цикл с известным числом повторений?",["if","for","switch","try"],1,"for объединяет начало, условие и шаг."],
+["while проверяет...",["Условие","Имя файла","Имя функции","CSS"],0,"while проверяет условие перед итерацией."],
+["i++ делает что?",["Уменьшает на 1","Увеличивает на 1","Умножает на 2","Обнуляет"],1,"Инкремент увеличивает значение на единицу."],
+["for(i=0;i<3;i++) выполнится...",["2 раза","3 раза","4 раза","Бесконечно"],1,"Значения i: 0, 1, 2 — три итерации."],
+["Тело гарантированно выполнится раз?",["for","while","do...while","Ни один"],2,"do...while проверяет условие после тела."],
+["Что может вызвать бесконечный цикл?",["Условие не становится ложным","let","console.log","Пробел"],0,"Если условие остаётся истинным, цикл не завершится."],
+["Досрочный выход из цикла?",["stop","exit","break","skip"],2,"break завершает ближайший цикл."],
+["continue делает что?",["Завершает программу","Переходит к следующей итерации","Удаляет цикл","Создаёт условие"],1,"continue пропускает остаток текущей итерации."],
+["Оператор уменьшения на 1?",["++","--","**","//"],1,"-- уменьшает значение на единицу."],
+["for(i=1;i<=4;i++) выведет...",["3 числа","4 числа","5 чисел","0"],1,"Цикл выполнится для 1, 2, 3 и 4."]
+]],
+["Функции","Параметры, return и стрелочные функции.","Функция — переиспользуемый блок кода. Параметры получают значения при вызове. return возвращает результат. Стрелочная функция использует =>.",`function square(n) {\n  return n * n;\n}\nconst sum = (a, b) => a + b;\nconsole.log(square(6), sum(4, 6));`,"Создай multiply(a,b), которая возвращает произведение чисел 4 и 7.",[
+["Обычная функция?",["make greet()","function greet()","def greet()","func greet()"],1,"Объявление начинается с function."],
+["return нужен чтобы...",["Повторять цикл","Возвращать значение","Объявлять переменную","Печатать текст"],1,"return возвращает значение из функции."],
+["В sum(a,b) a и b — это...",["Аргументы","Параметры","Свойства","Индексы"],1,"a и b — параметры функции."],
+["function f(){return 4} f() вернёт...",["undefined","4","f","Ошибка"],1,"Функция явно возвращает 4."],
+["Стрелочная функция?",["function => {}","(x) => x*2","x -> x*2","arrow(x){}"],1,"Стрелочные функции используют =>."],
+["Вызов функции — это...",["Создание CSS","Запуск функции","Удаление параметра","HTML"],1,"Вызов запускает тело функции."],
+["Нет return — результат обычно...",["null","0","undefined","false"],2,"Без return функция возвращает undefined."],
+["Функцию можно передать аргументом?",["Нет","Да","Только async","Только const"],1,"Функции являются значениями."],
+["Как вызвать greet?",["greet;","greet()","call greet","function greet"],1,"Круглые скобки выполняют вызов."],
+["x => x*2; вызов с 5 вернёт...",["5","7","10","25"],2,"Функция умножает аргумент на два."]
+]],
+["Массивы","Списки, индексы, методы и перебор.","Массив хранит упорядоченные значения. Индексация начинается с нуля. length показывает длину. push добавляет в конец, pop удаляет последний элемент, map преобразует элементы, filter отбирает по условию.",`const numbers = [2, 4, 6];\nnumbers.push(8);\nconsole.log(numbers);\nconsole.log(numbers[1]);`,"Создай массив из трёх любимых игр, добавь четвёртый элемент через push и выведи length.",[
+["Первый индекс массива?",["0","1","-1","Любой"],0,"Индексация массива начинается с нуля."],
+["Количество элементов?",["size","count","length","total"],2,"length возвращает длину массива."],
+["Добавить в конец?",["push()","pop()","shift()","slice()"],0,"push добавляет элементы в конец."],
+["pop()...",["Удаляет первый","Удаляет последний","Сортирует","Копирует"],1,"pop удаляет и возвращает последний элемент."],
+["Второй элемент arr?",["arr[2]","arr[1]","arr(1)","arr.second"],1,"Индекс второго элемента — 1."],
+["map()...",["Меняет CSS","Создаёт массив преобразованных элементов","Удаляет массив","Останавливает цикл"],1,"map возвращает новый массив результатов."],
+["filter()...",["Отбирает по условию","Склеивает строки","Добавляет HTML","Считает секунды"],0,"filter создаёт массив прошедших проверку элементов."],
+["Проверить наличие значения?",["has()","includes()","containsAll()","findIndexOnly()"],1,"includes возвращает true, если значение найдено."],
+["Пустой массив?",["{}","[]","()","<>"],1,"Массив создаётся квадратными скобками."],
+["[10,20,30][2] равно...",["10","20","30","undefined"],2,"Индекс 2 указывает на третий элемент."]
+]],
+["Объекты","Свойства, методы и деструктуризация.","Объект хранит пары ключ — значение. Доступ к свойству: user.name или user['name']. Функция внутри объекта называется методом. Деструктуризация извлекает свойства в переменные.",`const user = {\n  name: "Алекс",\n  age: 20,\n  greet() { return "Привет!"; }\n};\nconsole.log(user.name, user.greet());`,"Создай student с полями name, grade и subject. Выведи name и subject.",[
+["Литерал объекта?",["[]","{}","()","<>"],1,"Объект записывается в фигурных скобках."],
+["Доступ к name через точку?",["user->name","user.name","user(name)","user:name"],1,"Точечная запись — object.property."],
+["Доступ через скобки?",["user[name]","user.name()","user{name}","user::name"],0,"Квадратные скобки обращаются к свойству по ключу."],
+["Метод объекта — это...",["Число","Функция-свойство","HTML-элемент","Имя файла"],1,"Метод — функция, хранящаяся в объекте."],
+["Удалить свойство?",["remove user.name","delete user.name","pop(user.name)","clear user.name"],1,"delete удаляет указанное свойство."],
+["Object.keys(obj) возвращает...",["Массив ключей","Удаляет объект","Только числа","HTML"],0,"Object.keys возвращает массив ключей."],
+["Деструктуризация — это...",["Удаление объекта","Извлечение свойств в переменные","Сортировка","CSS"],1,"Деструктуризация позволяет извлекать свойства."],
+["Проверка собственного свойства?",["obj.hasOwnProperty('x')","obj.includes('x')","obj.length('x')","obj.push('x')"],0,"hasOwnProperty проверяет наличие собственного свойства."],
+["Отсутствующее свойство обычно даёт...",["null","0","undefined","false"],2,"Несуществующее свойство возвращает undefined."],
+["Можно хранить массив в объекте?",["Нет","Да","Только пустой","Только строковый"],1,"Значением свойства может быть массив."]
+]],
+["DOM и события","Поиск элементов, изменение страницы, обработчики.","DOM — объектная модель HTML-документа. document.querySelector() ищет первый элемент по CSS-селектору. textContent меняет текст. addEventListener() назначает обработчик события.",`const button = document.querySelector("#myButton");\nbutton.addEventListener("click", () => {\n  console.log("Кнопка нажата");\n});`,"Напиши обработчик click, который выводит в консоль 'Клик!'.",[
+["DOM означает...",["Тип БД","Объектная модель документа","Система стилей","Язык запросов"],1,"DOM — объектная модель документа."],
+["Найти элемент по CSS-селектору?",["document.querySelector()","document.findCSS()","window.getElement()","html.search()"],0,"querySelector возвращает первый подходящий элемент."],
+["Изменить текст элемента?",["textContent","textStyle","valueText()","writeCSS"],0,"textContent задаёт текстовое содержимое."],
+["Назначить обработчик события?",["onEvent()","addEventListener()","listenHTML()","setClick()"],1,"addEventListener подписывает элемент на событие."],
+["Событие нажатия мыши?",["hover","click","changeText","loadCSS"],1,"click возникает при клике пользователя."],
+["Селектор #menu выбирает...",["Элемент с id menu","Все элементы menu","Тег menu-item","Класс menu"],0,"# в CSS-селекторе обозначает идентификатор."],
+["Если querySelector не нашёл элемент?",["Пустой массив","false","null","undefined"],2,"При отсутствии совпадений возвращается null."],
+["preventDefault()...",["Останавливает скрипты","Отменяет стандартное действие","Удаляет элемент","Обновляет страницу"],1,"Метод отменяет действие браузера по умолчанию."],
+["Выбрать все совпадения?",["querySelectorAll()","queryAll()","getOne()","selectFirst()"],0,"querySelectorAll возвращает все совпадающие элементы."],
+["Где указывают обработчик клика?",["addEventListener('click', ...)","console.log()","typeof","JSON.parse()"],0,"Обработчик передают в addEventListener."]
+]],
+["Асинхронный JavaScript","Promise, async/await, таймеры и fetch.","Асинхронный код позволяет ожидать долгие операции, не блокируя интерфейс. Promise описывает будущий результат. then обрабатывает успех, catch — ошибку. async объявляет асинхронную функцию, await ожидает Promise.",`async function loadData() {\n  try {\n    const response = await fetch("/api/data");\n    const data = await response.json();\n    console.log(data);\n  } catch (error) {\n    console.error(error);\n  }\n}`,"Создай async-функцию, которая ожидает Promise.resolve('Готово') через await и выводит результат.",[
+["Promise — это...",["HTML-элемент","Объект результата асинхронной операции","CSS-селектор","Цикл"],1,"Promise представляет будущее завершение операции."],
+["Ключевое слово асинхронной функции?",["await","async","promise","defer"],1,"async ставится перед объявлением функции."],
+["await в учебном примере используют...",["Внутри async-функции","Только в CSS","Только в for","В имени"],0,"await обычно используют внутри async-функции."],
+["Успешное выполнение Promise?",["catch()","then()","fail()","successOnly()"],1,"then регистрирует обработчик успешного результата."],
+["Обработать отклонение Promise?",["catch()","then()","finallyError()","rejectNow()"],0,"catch позволяет обработать отклонение Promise."],
+["setTimeout()...",["Повторяет бесконечно","Планирует вызов после задержки","Останавливает браузер","Создаёт Promise"],1,"setTimeout планирует однократный вызов после задержки."],
+["fetch() возвращает...",["Строку HTML","Promise","Число","DOM"],1,"fetch возвращает Promise с объектом Response."],
+["try/catch нужен для...",["CSS","Обработки исключений","Массивов","Циклов"],1,"try/catch позволяет перехватывать ошибки."],
+["await перед Promise...",["Удаляет его","Ожидает завершения","Отменяет","Запускает дважды"],1,"await приостанавливает async-функцию до результата."],
+["Успешный статус Promise?",["pending","fulfilled","rejected","stopped"],1,"fulfilled означает успешное выполнение."]
+]]
+];
+let state=readState(),mi=0,answers=[],qi=0,seconds=600,clock=null;
+function readState(){try{return JSON.parse(localStorage.getItem("jsacademy"))||{m:{},activity:[]}}catch(e){return {m:{},activity:[]}}}
+function save(){localStorage.setItem("jsacademy",JSON.stringify(state));stats();drawModules();drawProgress()}
+function view(id){document.querySelectorAll(".view").forEach(x=>x.classList.remove("on"));document.getElementById(id).classList.add("on");document.querySelectorAll(".navbtn").forEach(x=>x.classList.toggle("active",x.dataset.v===id));window.scrollTo(0,0)}
+document.querySelectorAll(".navbtn").forEach(b=>b.onclick=()=>view(b.dataset.v));
+function stats(){let done=M.filter((x,i)=>state.m[i]?.done).length,tests=Object.values(state.m).reduce((a,x)=>a+(x.attempts||0),0),correct=Object.values(state.m).reduce((a,x)=>a+(x.total||0),0);document.getElementById("pct").textContent=Math.round(done/10*100)+"%";document.getElementById("done").textContent=done+"/10";document.getElementById("correct").textContent=correct;document.getElementById("tests").textContent=tests;document.getElementById("pDone").textContent=done+"/10";document.getElementById("pTests").textContent=tests;document.getElementById("pAvg").textContent=tests?Math.round(correct/tests)+"/10":"—";let best=Math.max(0,...Object.values(state.m).map(x=>x.best||0));document.getElementById("pBest").textContent=tests?best+"/10":"—"}
+function drawModules(){["homeModules","allModules"].forEach(id=>document.getElementById(id).innerHTML=M.map((m,i)=>{let p=state.m[i]||{};return `<div class="card module" onclick="openLesson(${i})"><div class="num">${String(i+1).padStart(2,"0")}</div><div style="flex:1"><div class="row"><h3>${m[0]}</h3><span class="pill">${p.done?"ПРОЙДЕН":"УРОК"}</span></div><div class="muted">${m[1]}</div><div class="bar"><div class="fill" style="width:${p.done?100:(p.best||0)*10}%"></div></div><div class="muted">${p.attempts?"Лучший тест: "+p.best+"/10":"Теория · Практика · Тест"}</div></div></div>`}).join(""))}
+function openLesson(i){mi=i;let m=M[i],p=state.m[i]||{};document.getElementById("lessonBody").innerHTML=`<span class="pill">МОДУЛЬ ${i+1} / 10</span><h2>${m[0]}</h2><p>${m[1]}</p><h3>Теория</h3><p>${m[2]}</p><h3>Практическое задание</h3><p>${m[4]}</p><textarea class="editor" id="editor" spellcheck="false">${m[3]}</textarea><p><button class="primary" onclick="runCode()">▶ Запустить код</button> <button class="secondary" onclick="document.getElementById('editor').value=M[mi][3]">Сбросить</button></p><div class="output" id="output">Здесь появится вывод console.log().</div><hr style="border:0;border-top:1px solid var(--line);margin:22px 0"><div class="row"><span class="muted">${p.done?"Модуль завершён":"Тест: 10 вопросов · проходной балл 7/10"}</span><button class="primary" onclick="startQuiz()">Начать тест →</button></div>`;view("lesson")}
+function runCode(){let output=[],code=document.getElementById("editor").value;try{new Function("console",code)({log:(...x)=>output.push(x.map(v=>typeof v==="object"?JSON.stringify(v):String(v)).join(" ")),error:(...x)=>output.push("Ошибка: "+x.join(" "))});document.getElementById("output").textContent=output.join("\n")||"Код выполнен. Нет вывода в консоль."}catch(e){document.getElementById("output").textContent="Ошибка: "+e.message}}
+function continueLearning(){let i=M.findIndex((m,i)=>!state.m[i]?.done);openLesson(i<0?0:i)}
+function startQuiz(){answers=Array(10).fill(null);qi=0;seconds=600;view("quiz");renderQ();clearInterval(clock);clock=setInterval(()=>{seconds--;document.getElementById("timer").textContent=Math.floor(seconds/60)+":"+String(seconds%60).padStart(2,"0");if(seconds<=0)finish()},1000)}
+function renderQ(){let q=M[mi][5][qi];document.getElementById("quizBar").style.width=qi*10+"%";document.getElementById("quizBody").innerHTML=`<div class="muted">ВОПРОС ${qi+1} ИЗ 10 · ${M[mi][0]}</div><h2>${q[0]}</h2><div class="answers">${q[1].map((a,j)=>`<button class="answer ${answers[qi]===j?"sel":""}" onclick="choose(${j})">${"ABCD"[j]}. ${a}</button>`).join("")}</div><div class="row" style="margin-top:18px"><button class="secondary" onclick="prev()" ${qi===0?"disabled":""}>← Назад</button><button class="primary" onclick="${qi===9?"finish()":"next()"}">${qi===9?"Завершить тест":"Далее →"}</button></div><p class="muted">Отвечено: ${answers.filter(x=>x!==null).length}/10</p>`}
+function choose(j){answers[qi]=j;renderQ()}function next(){if(answers[qi]===null){alert("Выбери ответ.");return}qi++;renderQ()}function prev(){if(qi){qi--;renderQ()}}function cancelQuiz(){clearInterval(clock);openLesson(mi)}
+function finish(){clearInterval(clock);let qs=M[mi][5],score=qs.filter((q,i)=>answers[i]===q[2]).length,p=state.m[mi]||{attempts:0,total:0,best:0,done:false};p.attempts++;p.total+=score;p.best=Math.max(p.best,score);p.last=score;p.done=p.done||score>=7;state.m[mi]=p;state.activity.unshift(M[mi][0]+": "+score+"/10");state.activity=state.activity.slice(0,6);save();view("result");document.getElementById("resultBody").innerHTML=`<span class="pill">ТЕСТ ЗАВЕРШЁН</span><div class="stat" style="font-size:48px;color:var(--g)">${score}/10</div><h2>${score>=7?"Отличная работа!":"Попробуй ещё раз!"}</h2><p>${score>=7?"Модуль отмечен как пройденный.":"Для завершения нужно набрать минимум 7 правильных ответов."}</p><h3>Разбор ответов</h3>${qs.map((q,i)=>`<div style="padding:12px 0;border-bottom:1px solid var(--line)"><b>${i+1}. ${q[0]}</b><p class="muted" style="color:${answers[i]===q[2]?"#168354":"#bd4b4b"}">${answers[i]===q[2]?"✓ Верно":"✕ Неверно"} · Правильный ответ: ${q[1][q[2]]}</p><p class="muted">${q[3]}</p></div>`).join("")}<p><button class="primary" onclick="openLesson(${mi})">Вернуться к уроку</button> <button class="secondary" onclick="startQuiz()">Повторить тест</button></p>`}
+function drawProgress(){document.getElementById("rows").innerHTML=M.map((m,i)=>{let p=state.m[i]||{};return `<div style="padding:12px 0;border-bottom:1px solid var(--line)"><div class="row"><b>${i+1}. ${m[0]}</b><span class="pill">${p.done?"Пройден":p.attempts?"В процессе":"Не начат"}</span></div><div class="bar"><div class="fill" style="width:${p.done?100:(p.best||0)*10}%"></div></div><small class="muted">${p.attempts?"Попыток: "+p.attempts+" · Последний результат: "+p.last+"/10 · Лучший: "+p.best+"/10":"Тест не пройден"}</small></div>`}).join("")}
+const R=[["let / const","let count = 3; const title = 'JS';","Переменные: let можно переназначить, const — нельзя."],["Типы данных","typeof 42; // 'number'","string, number, boolean, undefined, null и другие."],["console.log()","console.log('Привет!');","Вывод значения в консоль разработчика."],["Условия","if (x > 0) { ... } else { ... }","Ветвление кода по логическому условию."],["Циклы","for (let i=0; i<3; i++) { ... }","Повторение блока кода."],["Функции","function sum(a,b) { return a+b; }","Переиспользуемый блок кода."],["Стрелочные функции","const double = x => x * 2;","Краткая форма объявления функции."],["Массивы","const list = [1, 2, 3]; list.push(4);","Упорядоченный список значений."],["Объекты","const user = { name: 'Мира' };","Набор свойств в формате ключ — значение."],["DOM","document.querySelector('.card');","Объектное представление HTML-документа."],["События","button.addEventListener('click', handler);","Реакция на действия пользователя."],["Promise","fetch('/data').then(r => r.json());","Объект будущего результата асинхронной операции."],["async / await","const data = await response.json();","Удобная запись асинхронного кода."],["JSON","JSON.stringify({ok:true});","Формат обмена данными."]];function renderRefs(){let s=(document.getElementById("search").value||"").toLowerCase();document.getElementById("refList").innerHTML=R.filter(x=>x.join(" ").toLowerCase().includes(s)).map(x=>`<div class="card"><h3>${x[0]}</h3><p class="muted">${x[2]}</p><pre class="code">${x[1]}</pre></div>`).join("")||"Ничего не найдено."}
+function resetProgress(){if(confirm("Удалить весь прогресс?")){state={m:{},activity:[]};save()}}
+stats();drawModules();drawProgress();renderRefs();
+</script></body></html>
